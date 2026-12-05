@@ -1,0 +1,77 @@
+---
+import AccessForm from "@/components/group-statistics/AccessForm.astro"
+import StatisticsNav from "@/components/group-statistics/StatisticsNav.astro"
+import Layout from "@/layout/Layout.astro"
+import { authenticate } from "@/lib/group-statistics/auth"
+import { MAIN_DATASET } from "@/lib/group-statistics/datasets"
+import {
+	feedbackPath,
+	feedbackRecordsPath,
+	feedbackSections,
+	listFeedback,
+	type FeedbackEntry,
+} from "@/lib/group-statistics/feedback"
+
+export const prerender = false
+
+Astro.response.headers.set("Cache-Control", "private, no-store")
+const auth = await authenticate(MAIN_DATASET, Astro, feedbackRecordsPath)
+if (auth.redirectTo) return Astro.redirect(auth.redirectTo, 303)
+if (auth.status) Astro.response.status = auth.status
+
+let records: FeedbackEntry[] = []
+let loadError = false
+if (auth.authenticated) {
+	try {
+		records = await listFeedback()
+	} catch (error) {
+		console.error("Failed to read feedback:", error)
+		Astro.response.status = 502
+		loadError = true
+	}
+}
+const dateFormat = new Intl.DateTimeFormat("ru-RU", {
+	dateStyle: "medium",
+	timeStyle: "short",
+	timeZone: "Europe/Moscow",
+})
+---
+
+<Layout noIndex title="Полученные отзывы" desc="Фидбэк от звонков и от интернет-зависимых.">
+	{auth.authenticated ? (
+		<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+			<StatisticsNav current="feedback" basePath={MAIN_DATASET.basePath} />
+			<header class="flex flex-wrap items-baseline justify-between gap-3">
+				<h1 class="text-3xl font-bold text-zinc-800">Полученные отзывы</h1>
+				<a href={feedbackPath} class="font-medium text-blue-700 underline">Форма обратной связи</a>
+			</header>
+			{loadError ? (
+				<p role="alert" class="rounded-lg bg-red-50 p-4 text-red-800">Не удалось загрузить отзывы.</p>
+			) : feedbackSections.map(section => {
+				const sectionRecords = records.filter(record => record.category === section.id)
+				return (
+					<section aria-labelledby={`${section.id}-title`} class="grid gap-4">
+						<h2 id={`${section.id}-title`} class="text-2xl font-semibold text-zinc-800">{section.title}</h2>
+						{sectionRecords.length ? (
+							<ul class="grid gap-3">
+								{sectionRecords.map(record => (
+									<li class="grid gap-2 rounded-xl border border-zinc-200 bg-white p-4">
+										<div class="flex flex-wrap items-baseline justify-between gap-2">
+											<span class="break-words font-semibold text-zinc-800">{record.author ?? "Анонимно"}</span>
+											<time datetime={record.timestamp} class="text-sm text-zinc-600">
+												{dateFormat.format(new Date(record.timestamp))}
+											</time>
+										</div>
+										<p class="whitespace-pre-wrap break-words text-zinc-800">{record.message}</p>
+									</li>
+								))}
+							</ul>
+						) : <p class="text-zinc-600">Отзывов пока нет.</p>}
+					</section>
+				)
+			})}
+		</div>
+	) : (
+		<AccessForm error={auth.loginError} returnTo={feedbackRecordsPath} title="Полученные отзывы" />
+	)}
+</Layout>

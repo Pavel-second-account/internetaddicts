@@ -1,3 +1,4 @@
+import type { AstroCookies } from "astro"
 import { createHash, createHmac, timingSafeEqual } from "node:crypto"
 import type { StatisticsDataset } from "./datasets"
 
@@ -69,4 +70,65 @@ export function isSameOrigin(request: Request, _url: URL): boolean {
 	// Sec-Fetch-Site remains reliable when Astro is behind a reverse proxy whose
 	// internal request URL differs from the public Origin.
 	return request.headers.get("sec-fetch-site") !== "cross-site"
+}
+
+export interface PageContext {
+	request: Request
+	cookies: AstroCookies
+	url: URL
+}
+
+interface AuthOutcome {
+	authenticated: boolean
+	loginError: string
+	status?: number
+	redirectTo?: string
+	form?: FormData
+}
+
+function issueSession(dataset: StatisticsDataset, context: PageContext): void {
+	const cookie = sessionCookie(dataset)
+	context.cookies.set(cookie.name, createSessionCookie(dataset), {
+		httpOnly: true,
+		secure: context.url.protocol === "https:",
+		sameSite: "strict",
+		path: cookie.path,
+		maxAge: cookie.maxAge,
+	})
+}
+
+/**
+ * Validates the statistics session, handles the login POST
+ * and hands any other POST body back to the caller.
+ */
+export async function authenticate(
+	dataset: StatisticsDataset,
+	context: PageContext,
+	redirectAfterLogin: string,
+): Promise<AuthOutcome> {
+	const cookie = sessionCookie(dataset)
+	const authenticated = hasValidSession(dataset, context.cookies.get(cookie.name)?.value)
+
+	if (!isPasswordConfigured()) {
+		return { authenticated: false, loginError: "Доступ ещё не настроен администратором сайта.", status: 503 }
+	}
+	if (context.request.method !== "POST") return { authenticated, loginError: "" }
+	if (!isSameOrigin(context.request, context.url)) {
+		return {
+			authenticated,
+			loginError: "Запрос отклонён. Обновите страницу и попробуйте снова.",
+			status: 403,
+		}
+	}
+
+	const form = await context.request.formData()
+	if (String(form.get("action") ?? "") !== "login") {
+		return { authenticated, loginError: "", form }
+	}
+	if (!passwordMatches(String(form.get("password") ?? ""))) {
+		return { authenticated, loginError: "Неверный пароль.", status: 401 }
+	}
+
+	issueSession(dataset, context)
+	return { authenticated: true, loginError: "", redirectTo: redirectAfterLogin }
 }

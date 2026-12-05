@@ -1,6 +1,9 @@
 ---
+import { MAIN_DATASET } from "@/lib/group-statistics/datasets"
+import { feedbackRecordsPath } from "@/lib/group-statistics/feedback"
+
 interface Props {
-	current: "new" | "records"
+	current: "new" | "records" | "feedback"
 	basePath: string
 }
 
@@ -20,6 +23,13 @@ const linkClass = "rounded-lg px-3 py-2 font-medium"
 			aria-current={current === "records" ? "page" : undefined}
 			class:list={[linkClass, current === "records" && "bg-blue-50"]}>Внесённые записи</a
 		>
+		{basePath === MAIN_DATASET.basePath && (
+			<a
+				href={feedbackRecordsPath}
+				aria-current={current === "feedback" ? "page" : undefined}
+				class:list={[linkClass, current === "feedback" && "bg-blue-50"]}>Фидбэк</a
+			>
+		)}
 	</nav>
 	<form method="post" action={`${basePath}/logout`}>
 		<button type="submit" class="rounded-lg px-3 py-2 text-sm">Выйти</button>

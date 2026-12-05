@@ -1,31 +1,9 @@
-import type { AstroCookies } from "astro"
-import {
-	createSessionCookie,
-	hasValidSession,
-	isPasswordConfigured,
-	isSameOrigin,
-	passwordMatches,
-	sessionCookie,
-} from "./auth"
+import { authenticate, type PageContext } from "./auth"
 import type { StatisticsDataset } from "./datasets"
 import { listGroupMeetings, type GroupMeeting, type MeetingFormat } from "./meetings"
 import { inputFromForm, validateRecord, type RecordInput } from "./records"
 import { appendStoredStatistic, listStoredStatistics, type StoredGroupStatistic } from "./storage"
 import { syncPendingGoogleStatistics } from "./sync"
-
-export interface PageContext {
-	request: Request
-	cookies: AstroCookies
-	url: URL
-}
-
-interface AuthOutcome {
-	authenticated: boolean
-	loginError: string
-	status?: number
-	redirectTo?: string
-	form?: FormData
-}
 
 function moscowToday(): string {
 	return new Intl.DateTimeFormat("sv-SE", {
@@ -34,53 +12,6 @@ function moscowToday(): string {
 		month: "2-digit",
 		day: "2-digit",
 	}).format(new Date())
-}
-
-function issueSession(dataset: StatisticsDataset, context: PageContext): void {
-	const cookie = sessionCookie(dataset)
-	context.cookies.set(cookie.name, createSessionCookie(dataset), {
-		httpOnly: true,
-		secure: context.url.protocol === "https:",
-		sameSite: "strict",
-		path: cookie.path,
-		maxAge: cookie.maxAge,
-	})
-}
-
-/**
- * Shared gate for both endpoints: validates the session, handles the login POST
- * and hands any other POST body back to the caller.
- */
-async function authenticate(
-	dataset: StatisticsDataset,
-	context: PageContext,
-	redirectAfterLogin: string,
-): Promise<AuthOutcome> {
-	const cookie = sessionCookie(dataset)
-	const authenticated = hasValidSession(dataset, context.cookies.get(cookie.name)?.value)
-
-	if (!isPasswordConfigured()) {
-		return { authenticated: false, loginError: "Доступ ещё не настроен администратором сайта.", status: 503 }
-	}
-	if (context.request.method !== "POST") return { authenticated, loginError: "" }
-	if (!isSameOrigin(context.request, context.url)) {
-		return {
-			authenticated,
-			loginError: "Запрос отклонён. Обновите страницу и попробуйте снова.",
-			status: 403,
-		}
-	}
-
-	const form = await context.request.formData()
-	if (String(form.get("action") ?? "") !== "login") {
-		return { authenticated, loginError: "", form }
-	}
-	if (!passwordMatches(String(form.get("password") ?? ""))) {
-		return { authenticated, loginError: "Неверный пароль.", status: 401 }
-	}
-
-	issueSession(dataset, context)
-	return { authenticated: true, loginError: "", redirectTo: redirectAfterLogin }
 }
 
 export interface DisplayRecord extends StoredGroupStatistic {
