@@ -5,7 +5,7 @@ import NavList from "./NavList.astro";
 import { Icon } from "astro-icon/components";
 
 const [literatureLink, ...otherMaterials] = materialsNavigation;
-const [homeLink, groupsLink, contactsLink, maxLink] = primaryNavigation;
+const [homeLink, groupsLink, ...contactLinks] = primaryNavigation;
 
 const desktopNavClass = "rounded-lg px-3 py-2 text-zinc-700 flex items-center gap-1 transition-colors hover:bg-zinc-100 hover:text-zinc-900";
 const desktopActiveClass = "bg-stone-50 font-semibold text-stone-900 ring-1 ring-stone-300";
@@ -27,7 +27,7 @@ const bookmarksActive = Astro.url.pathname === "/bookmarks" || Astro.url.pathnam
 		/>
 		<div class="flex items-center gap-2">
 			<NavList
-				navigation={[contactsLink, maxLink]}
+				navigation={contactLinks}
 				className={`text-lg ${desktopNavClass}`}
 				activeClassName={desktopActiveClass}
 			/>
@@ -97,10 +97,10 @@ const bookmarksActive = Astro.url.pathname === "/bookmarks" || Astro.url.pathnam
 				className="flex gap-1 items-center rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-3 text-base font-medium text-zinc-800 hover:bg-zinc-100"
 				activeClassName={mobileActiveClass}
 			/>
-			<div class="flex divide-x divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
+			<div class="grid grid-cols-3 divide-x divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
 				<NavList
-					navigation={[contactsLink, maxLink]}
-					className="flex flex-1 items-center gap-1 px-3 py-3 text-base font-medium text-zinc-800 hover:bg-zinc-100"
+					navigation={contactLinks}
+					className="flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-sm font-medium text-zinc-800 hover:bg-zinc-100 sm:flex-row sm:px-2 sm:py-3"
 					activeClassName={mobileActiveClass}
 				/>
 			</div>

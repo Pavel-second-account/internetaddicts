@@ -3,6 +3,7 @@ export const BANNER = "/image/banner_image.png"
 export const BASE_FILES = "https://t.me/all_12steps"
 
 export const TELEGRAM = "https://t.me/aiz_itta"
+export const TELEGRAM_MEETINGS = "https://t.me/aiz_meetings"
 export const VK = "https://vk.com/aiz_itta"
 export const VK_VIDEO_SPEAKERS = "https://vkvideo.ru/@aiz_community"
 export const TIKTOK = "https://t.me/aiz_itta"
@@ -32,6 +33,13 @@ export const primaryNavigation = [
 		label: "Контакты",
 		target: "",
 		icon: "mdi:account-multiple-check",
+		style: "",
+	},
+	{
+		href: TELEGRAM_MEETINGS,
+		label: "Чат собраний",
+		target: "_blank",
+		icon: "mdi:telegram",
 		style: "",
 	},
 	{
