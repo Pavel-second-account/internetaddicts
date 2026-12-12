@@ -37,10 +37,10 @@ export const primaryNavigation = [
 	},
 	{
 		href: TELEGRAM_MEETINGS,
-		label: "Чат собраний",
+		label: "Телеграм",
 		target: "_blank",
 		icon: "mdi:telegram",
-		style: "",
+		style: "[&>svg]:text-sky-500",
 	},
 	{
 		href: MAX,
