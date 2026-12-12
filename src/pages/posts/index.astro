@@ -15,6 +15,18 @@ const posts = await getCollection("posts")
 >
 	<div class="max-w-4xl mx-auto w-full">
 		<PostLiteratureAaBook />
+		<div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-zinc-800">
+			<p>Дополнительные ресурсы можно посмотреть в канале</p>
+			<a
+				class="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+				href="https://t.me/aiz_resources"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				<Icon name="mdi:telegram" class="text-lg" aria-hidden="true" />
+				<span>АИЗ-ресурсы</span>
+			</a>
+		</div>
 	</div>
 	<Authors />
 	<Tags />
