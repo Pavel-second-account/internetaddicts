@@ -2,6 +2,10 @@
 import Layout from "@/layout/Layout.astro"
 import { MAX } from "@/data/consts"
 import { Icon } from "astro-icon/components"
+
+const fieldClass = "grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-start sm:gap-4"
+const labelClass = "font-medium text-zinc-800 sm:pt-2"
+const inputClass = "w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 ---
 
 <Layout data-pagefind-ignore title="Контакты" desc="Для связи с сообществом АИЗ">
@@ -32,5 +36,42 @@ import { Icon } from "astro-icon/components"
 			</p>
 
 		</nav>
+
+		<section aria-labelledby="contact-feedback-title" class="rounded-2xl border border-zinc-200 bg-stone-50 p-5 sm:p-8">
+			<h3 id="contact-feedback-title" class="mb-6 text-2xl font-semibold text-zinc-900">Форма обратной связи</h3>
+			<form method="post" aria-labelledby="contact-feedback-title" class="grid gap-5">
+				<div class={fieldClass}>
+					<label for="contact-name" class={labelClass}>Имя <span aria-hidden="true">*</span></label>
+					<input id="contact-name" name="name" type="text" autocomplete="name" required class={inputClass} />
+				</div>
+				<div class={fieldClass}>
+					<label for="contact-email" class={labelClass}>Email</label>
+					<div class="grid gap-1.5">
+						<input
+							id="contact-email"
+							name="email"
+							type="email"
+							autocomplete="email"
+							aria-describedby="contact-email-hint"
+							class={inputClass}
+						/>
+						<p id="contact-email-hint" class="text-sm italic text-zinc-600">Без него мы с вами не свяжемся.</p>
+					</div>
+				</div>
+				<div class={fieldClass}>
+					<label for="contact-subject" class={labelClass}>Тема <span aria-hidden="true">*</span></label>
+					<input id="contact-subject" name="subject" type="text" required class={inputClass} />
+				</div>
+				<div class={fieldClass}>
+					<label for="contact-message" class={labelClass}>Сообщение <span aria-hidden="true">*</span></label>
+					<textarea id="contact-message" name="message" rows="6" required class={`${inputClass} resize-y`}></textarea>
+				</div>
+				<div class="sm:pl-36">
+					<button type="submit" disabled class="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-65">
+						Отправить
+					</button>
+				</div>
+			</form>
+		</section>
 	</section>
 </Layout>
