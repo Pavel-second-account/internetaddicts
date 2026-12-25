@@ -47,6 +47,7 @@ const groupsCollection = defineCollection({
 			logo: image().optional(),
 			type: z.string().default("Онлайн"),
 			link: z.string().default("https://t.me/aiz_itta"),
+			mapPoint: z.string().optional(),
 		}),
 })
 

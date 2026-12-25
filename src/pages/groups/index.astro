@@ -19,13 +19,21 @@ const groups = (await getCollection("groups")).sort((a, b) =>
 	dayOrder.indexOf(a.data.when) - dayOrder.indexOf(b.data.when) ||
 	(a.data.dateTime ?? "").localeCompare(b.data.dateTime ?? "", "ru", { numeric: true }),
 )
-const offline = groups.filter(group => group.data.type === "Живая")
+const offline = new Map<string, typeof groups>()
+for (const group of groups) {
+	if (group.data.type !== "Живая") continue
+	const { title, link, mapPoint } = group.data
+	const key = JSON.stringify([title.trim(), link, mapPoint, group.body?.trim()])
+	if (!offline.has(key)) offline.set(key, [])
+	offline.get(key).push(group)
+}
 const online = groups.filter(group => group.data.type === "Онлайн")
 const zoomLink = "https://us06web.zoom.us/j/86283420410?pwd=WAEyY3dcElfcgFseI9Y7Y8qYNZyRG9.1"
+const onlineGroupName = "«Объединенная онлайн-группа АИЗ»"
 const committeeTime = "10:00"
 const businessMeetings = [
-	{ title: "Рабочее собрание группы", schedule: "Раз в месяц", icon: "mdi:account-group" },
-	{ title: "Рабочее собрание комитета", schedule: `2-я суббота месяца в ${committeeTime} МСК`, icon: "mdi:calendar-clock" },
+	{ title: `Рабочее собрание группы ${onlineGroupName}`, schedule: "Раз в месяц", icon: "mdi:account-group" },
+	{ title: "Рабочее собрание комитета по обслуживанию сообщества АИЗ", schedule: `2-я суббота месяца в ${committeeTime} МСК`, icon: "mdi:calendar-clock" },
 ]
 ---
 
@@ -38,16 +46,18 @@ const businessMeetings = [
 		<span>Оффлайн-группы</span>
 	</h3>
 
-	<div class="grid grid-cols-1 items-stretch md:grid-cols-2 lg:grid-cols-4 gap-5">
-		{offline.map(group => <GroupArticle data={group.data} body={group.body} />)}
+	<div class="grid grid-cols-1 items-stretch has-open:items-start md:grid-cols-2 gap-5">
+		{Array.from(offline.values(), meetings => <GroupArticle meetings={meetings} />)}
 	</div>
 
 	<section aria-labelledby="online-title" class="flex flex-col gap-5">
-		<div class="flex flex-wrap items-center justify-between gap-4">
-			<h3 id="online-title" class="flex items-center gap-2 text-xl font-semibold text-gray-700 min-[350px]:text-2xl sm:text-3xl">
-				<Icon name="mdi:wifi" />
-				Онлайн-группа АИЗ
-			</h3>
+		<h3 id="online-title" class="flex items-center gap-2 text-2xl min-[350px]:text-3xl font-semibold text-gray-700">
+			<Icon name="mdi:wifi" />
+			Онлайн-группы
+		</h3>
+
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<h4 class="text-lg font-semibold text-blue-950 sm:text-xl">{onlineGroupName}</h4>
 			<a
 				href={zoomLink}
 				target="_blank"
@@ -59,61 +69,63 @@ const businessMeetings = [
 			</a>
 		</div>
 
-		<table class="w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-gray-200 text-center text-xs tabular-nums text-gray-800 min-[375px]:text-sm sm:text-base">
-			<caption class="pb-2 text-left text-sm text-gray-600">Время по Москве (МСК)</caption>
-			<thead>
-				<tr>
-					{days.map(([day, short]) => (
-						<th scope="col" aria-label={day} class="py-2 font-semibold uppercase text-white odd:bg-[#427311] even:bg-[#52821b]">
-							{short}
-						</th>
-					))}
-				</tr>
-			</thead>
-			<tbody>
-				<tr>
-					{days.map(([day]) => (
-						<td class="align-top even:bg-gray-100">
-							{online.filter(group => group.data.when === day).map(({ data }) => (
-								<div class="flex min-h-10 items-center justify-center font-medium">
-									<time>{data.dateTime}</time>
-								</div>
-							))}
-							{day === "Суббота" && (
-								<div class="flex flex-col items-center">
-									<time class="leading-10 font-medium">{committeeTime}</time>
-									<span class="-mt-1 text-[11px] leading-4 text-gray-600 sm:text-xs">
-										<span class="hidden sm:inline">Комитет · </span>2-я сб
-									</span>
-								</div>
-							)}
-						</td>
-					))}
-				</tr>
-			</tbody>
-		</table>
+		<div class="max-sm:-mx-4">
+			<table aria-label="Расписание онлайн-группы" class="w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-blue-100 text-center text-xs tabular-nums text-gray-800 min-[375px]:text-sm sm:text-base">
+				<thead>
+					<tr>
+						{days.map(([day, short]) => (
+							<th scope="col" aria-label={day} class="py-2 font-semibold uppercase text-white odd:bg-blue-700 even:bg-sky-700">
+								{short}
+							</th>
+						))}
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						{days.map(([day]) => (
+							<td class="align-top even:bg-sky-50">
+								{online.filter(group => group.data.when === day).map(({ data, slug }) => (
+									<button
+										type="button"
+										class="group flex w-full flex-col items-center py-2 text-gray-800 hover:bg-blue-50 focus-visible:-outline-offset-2 aria-expanded:bg-blue-100"
+										aria-label={`Формат, ${day}, ${data.dateTime}`}
+										aria-expanded="false"
+										aria-controls={`format-${slug}`}
+									>
+										<time class="font-medium">{data.dateTime}</time>
+										<span class="flex items-center text-[10px] leading-5 text-blue-700 max-[375px]:tracking-tight min-[375px]:text-[11px] min-[420px]:text-xs sm:text-sm">
+											Формат<Icon name="mdi:chevron-right" class="max-[375px]:-ml-0.5 group-aria-expanded:rotate-90" />
+										</span>
+									</button>
+								))}
+								{day === "Суббота" && (
+									<div class="flex flex-col items-center py-2">
+										<time class="font-medium">{committeeTime}</time>
+										<span class="text-[11px] text-gray-600 sm:text-xs leading-5">
+											<span class="hidden sm:inline">Комитет · </span>2-я сб
+										</span>
+									</div>
+								)}
+							</td>
+						))}
+					</tr>
+				</tbody>
+			</table>
 
-		<details class="group -my-2">
-			<summary class="flex w-fit cursor-pointer list-none items-center gap-1 py-2 font-medium text-blue-700 [&::-webkit-details-marker]:hidden">
-				Формат
-				<Icon name="mdi:chevron-right" class="group-open:rotate-90" />
-			</summary>
-			<dl class="mt-3 divide-y divide-gray-200 text-gray-700">
-				{online.map(({ data, body }) => (
-					<div class="grid gap-1 py-3 sm:grid-cols-[12rem_1fr]">
-						<dt class="font-semibold">{data.when}, {data.dateTime}</dt>
-						<dd set:html={marked((body ?? "").replace(/^Формат:\s*/i, ""))} />
-					</div>
-				))}
-			</dl>
-		</details>
+			{online.map(({ data, body, slug }) => (
+				<div id={`format-${slug}`} hidden class="mt-2 rounded-lg bg-blue-50 px-4 py-3 text-gray-800">
+					<strong class="text-blue-900">{data.when}, {data.dateTime}</strong>
+					<div set:html={marked((body ?? "").replace(/^Формат:\s*/i, ""))} />
+				</div>
+			))}
+		</div>
 
 		<div class="grid gap-3 md:grid-cols-2">
 			{businessMeetings.map(meeting => (
-				<div class="flex items-center gap-2 rounded-xl bg-lime-50 px-3 py-3 sm:gap-3 sm:px-4 text-gray-800">
-					<Icon name={meeting.icon} class="shrink-0 text-2xl text-lime-800 max-[375px]:hidden" />
+				<div class="flex items-center gap-2 rounded-xl bg-sky-50 px-3 py-3 sm:gap-3 sm:px-4 text-gray-800">
+					<Icon name={meeting.icon} class="shrink-0 text-2xl text-blue-700 max-[375px]:hidden" />
 					<div>
-						<h4 class="text-sm font-semibold min-[375px]:text-base">{meeting.title}</h4>
+						<h4 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">{meeting.title}</h4>
 						<p class="text-sm text-gray-700">{meeting.schedule}</p>
 					</div>
 				</div>
@@ -121,3 +133,18 @@ const businessMeetings = [
 		</div>
 	</section>
 </Layout>
+
+<script>
+	const formats = document.querySelectorAll<HTMLButtonElement>('button[aria-controls^="format-"]')
+	for (const button of formats) {
+		button.addEventListener("click", () => {
+			const expand = button.getAttribute("aria-expanded") !== "true"
+			for (const trigger of formats) {
+				const open = trigger === button && expand
+				trigger.setAttribute("aria-expanded", String(open))
+				const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "")
+				if (panel) panel.hidden = !open
+			}
+		})
+	}
+</script>

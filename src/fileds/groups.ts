@@ -45,6 +45,10 @@ export const groups = collection({
 			],
 			defaultValue: "Онлайн",
 		}),
+		mapPoint: fields.text({
+			label: "Координаты для Яндекс Карт",
+			description: "Долгота,широта. Например, 37.60835,55.75871",
+		}),
 		link: fields.url({
 			label: "Ссылка (URL) на нее, либо карта (если живая группа)",
 			description: "https://t.me/aiz_meetings",
