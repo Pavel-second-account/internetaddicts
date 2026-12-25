@@ -32,10 +32,6 @@ for (const group of groups) {
 const online = groups.filter(group => group.data.type === "Онлайн")
 const zoomLink = "https://us06web.zoom.us/j/86283420410?pwd=WAEyY3dcElfcgFseI9Y7Y8qYNZyRG9.1"
 const onlineGroupName = "«Объединенная онлайн-группа АИЗ»"
-const businessMeetings = [
-	{ title: `Рабочее собрание группы ${onlineGroupName}`, schedule: "Раз в месяц", icon: "mdi:account-group" },
-	{ title: "Рабочее собрание комитета по обслуживанию сообщества АИЗ", schedule: "2-я суббота месяца в 10:00 МСК", icon: "mdi:calendar-clock" },
-]
 ---
 
 <Layout
@@ -57,88 +53,102 @@ const businessMeetings = [
 			Онлайн-группы
 		</h3>
 
-		<div class="flex flex-wrap items-center justify-between gap-3">
-			<h4 class="text-lg font-semibold text-blue-950 sm:text-xl">{onlineGroupName}</h4>
-			<a
-				href={zoomLink}
-				target="_blank"
-				rel="noopener noreferrer"
-				class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 max-sm:w-full"
-			>
-				<Icon name="mdi:video" />
-				Общая ссылка на собрания
-			</a>
-		</div>
+		<article aria-labelledby="online-group-name" class="flex flex-col gap-5 rounded-2xl bg-white p-3 shadow-lg shadow-blue-950/10 ring-1 ring-blue-200 max-sm:-mx-4 sm:p-6">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<h4 id="online-group-name" class="text-lg font-semibold text-blue-950 sm:text-xl">{onlineGroupName}</h4>
+				<a
+					href={zoomLink}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 max-sm:w-full"
+				>
+					<Icon name="mdi:video" />
+					Общая ссылка на собрания
+				</a>
+			</div>
 
-		<div class="max-sm:-mx-4">
-			<table aria-label="Расписание онлайн-группы" class="w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-blue-100 text-center text-xs tabular-nums text-gray-800 min-[375px]:text-sm sm:text-base">
-				<thead>
-					<tr>
-						{days.map(([day, short]) => (
-							<th scope="col" aria-label={day} class="py-2 font-semibold uppercase text-white odd:bg-blue-700 even:bg-sky-700">
-								{short}
-							</th>
-						))}
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						{days.map(([day]) => (
-							<td class="align-top even:bg-sky-50">
-								{online.filter(group => group.data.when === day).map(({ data, slug }) => (
-									<button
-										type="button"
-										class="group flex w-full flex-col items-center py-2 text-gray-800 hover:bg-blue-50 focus-visible:-outline-offset-2 aria-expanded:bg-blue-100"
-										aria-label={`Формат, ${day}, ${data.dateTime}`}
-										aria-expanded="false"
-										aria-controls={`format-${slug}`}
-									>
-										<time class="font-medium">{data.dateTime}</time>
-										<span class="flex items-center text-[10px] leading-5 text-blue-700 max-[375px]:tracking-tight min-[375px]:text-[11px] min-[420px]:text-xs sm:text-sm">
-											Формат<Icon name="mdi:chevron-right" class="max-[375px]:-ml-0.5 group-aria-expanded:rotate-90" />
-										</span>
-									</button>
-								))}
-							</td>
-						))}
-					</tr>
-				</tbody>
-			</table>
+			<div class="overflow-x-auto max-sm:-mx-3">
+				<table aria-label="Расписание онлайн-группы" class="schedule w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-blue-100 text-center text-xs tabular-nums text-gray-800 min-[375px]:text-sm sm:text-base">
+					<thead>
+						<tr>
+							{days.map(([day, short]) => (
+								<th scope="col" aria-label={day} class="py-2 font-semibold uppercase text-white odd:bg-blue-700 even:bg-sky-700">
+									{short}
+								</th>
+							))}
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							{days.map(([day]) => (
+								<td class="align-top even:bg-sky-50">
+									{online.filter(group => group.data.when === day).map(({ data, body }) => (
+										<details name="meeting-format" class="group open:bg-blue-100">
+											<summary
+												class="flex w-full cursor-pointer list-none flex-col items-center py-2 hover:bg-blue-50 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden"
+												aria-label={`Формат, ${day}, ${data.dateTime}`}
+											>
+												<time class="font-medium">{data.dateTime}</time>
+												<span class="flex items-center text-[10px] leading-5 text-blue-700 max-[375px]:tracking-tight min-[375px]:text-[11px] min-[420px]:text-xs sm:text-sm">
+													Формат<Icon name="mdi:chevron-right" class="max-[375px]:-ml-0.5 group-open:rotate-90" />
+												</span>
+											</summary>
+											<div
+												class="space-y-1 px-3 pb-3 text-sm text-pretty wrap-anywhere"
+												set:html={marked((body ?? "").replace(/^Формат:\s*/i, ""))}
+											/>
+										</details>
+									))}
+								</td>
+							))}
+						</tr>
+					</tbody>
+				</table>
+			</div>
 
-			{online.map(({ data, body, slug }) => (
-				<div id={`format-${slug}`} hidden class="mt-2 rounded-lg bg-blue-50 px-4 py-3 text-gray-800">
-					<strong class="text-blue-900">{data.when}, {data.dateTime}</strong>
-					<div set:html={marked((body ?? "").replace(/^Формат:\s*/i, ""))} />
+			<JoinGroup href={TELEGRAM_MEETINGS} />
+
+			<div class="flex items-center gap-3 rounded-xl bg-sky-50 p-3 sm:px-4">
+				<Icon name="mdi:account-group" class="shrink-0 text-2xl text-blue-700 max-[375px]:hidden" />
+				<div>
+					<h5 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">Рабочее собрание группы {onlineGroupName}</h5>
+					<p class="text-sm text-gray-700">Раз в месяц</p>
 				</div>
-			))}
-		</div>
+			</div>
+		</article>
 
-		<JoinGroup href={TELEGRAM_MEETINGS} />
-
-		<div class="grid gap-3 md:grid-cols-2">
-			{businessMeetings.map(meeting => (
-				<div class="flex items-center gap-2 rounded-xl bg-sky-50 px-3 py-3 sm:gap-3 sm:px-4 text-gray-800">
-					<Icon name={meeting.icon} class="shrink-0 text-2xl text-blue-700 max-[375px]:hidden" />
-					<div>
-						<h4 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">{meeting.title}</h4>
-						<p class="text-sm text-gray-700">{meeting.schedule}</p>
-					</div>
-				</div>
-			))}
+		<div class="flex items-center gap-3 rounded-xl bg-sky-50 p-4 max-sm:-mx-4 sm:px-6">
+			<Icon name="mdi:calendar-clock" class="shrink-0 text-2xl text-blue-700 max-[375px]:hidden" />
+			<div>
+				<h4 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">Рабочее собрание комитета по обслуживанию сообщества АИЗ</h4>
+				<p class="text-sm text-gray-700">2-я суббота месяца в 10:00 МСК</p>
+			</div>
 		</div>
 	</section>
 </Layout>
 
+<style>
+	.schedule:has(details[open]) {
+		--format-width: clamp(11rem, 40vw, 16rem);
+		table-layout: auto;
+	}
+
+	.schedule:has(details[open]) td {
+		min-width: 3.75rem;
+		width: calc((100% - var(--format-width)) / 6);
+	}
+
+	.schedule td:has(details[open]) {
+		width: var(--format-width);
+		min-width: var(--format-width);
+	}
+</style>
+
 <script>
-	const formats = document.querySelectorAll<HTMLButtonElement>('button[aria-controls^="format-"]')
-	for (const button of formats) {
-		button.addEventListener("click", () => {
-			const expand = button.getAttribute("aria-expanded") !== "true"
-			for (const trigger of formats) {
-				const open = trigger === button && expand
-				trigger.setAttribute("aria-expanded", String(open))
-				const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "")
-				if (panel) panel.hidden = !open
+	for (const meeting of document.querySelectorAll<HTMLDetailsElement>('.schedule details')) {
+		meeting.addEventListener("toggle", () => {
+			if (meeting.open) {
+				meeting.querySelector("summary")?.scrollIntoView({ block: "nearest", inline: "nearest" })
 			}
 		})
 	}
