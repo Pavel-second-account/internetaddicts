@@ -82,21 +82,22 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 						<tr>
 							{days.map(([day]) => (
 								<td class="align-top even:bg-sky-50">
-									{online.filter(group => group.data.when === day).map(({ data, body }) => (
+									{online.filter(group => group.data.when === day).map(({ data, body, slug }) => (
 										<details name="meeting-format" class="group open:bg-blue-100">
 											<summary
 												class="flex w-full cursor-pointer list-none flex-col items-center py-2 hover:bg-blue-50 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden"
 												aria-label={`Формат, ${day}, ${data.dateTime}`}
+												aria-controls={`format-${slug}`}
 											>
 												<time class="font-medium">{data.dateTime}</time>
 												<span class="flex items-center text-[10px] leading-5 text-blue-700 max-[375px]:tracking-tight min-[375px]:text-[11px] min-[420px]:text-xs sm:text-sm">
 													Формат<Icon name="mdi:chevron-right" class="max-[375px]:-ml-0.5 group-open:rotate-90" />
 												</span>
 											</summary>
-											<div
-												class="space-y-1 px-3 pb-3 text-sm text-pretty wrap-anywhere"
-												set:html={marked((body ?? "").replace(/^Формат:\s*/i, ""))}
-											/>
+											<div id={`format-${slug}`} class="space-y-1 px-3 pb-3 text-sm text-pretty wrap-anywhere">
+												<strong class="block text-blue-950 md:hidden">{day}, {data.dateTime}</strong>
+												<div set:html={marked((body ?? "").replace(/^Формат:\s*/i, ""))} />
+											</div>
 										</details>
 									))}
 								</td>
@@ -104,6 +105,7 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 						</tr>
 					</tbody>
 				</table>
+				<div id="mobile-format" class="mt-2 rounded-lg bg-blue-50 pt-3 empty:hidden" aria-live="polite"></div>
 			</div>
 
 			<JoinGroup href={TELEGRAM_MEETINGS} />
@@ -128,28 +130,36 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 </Layout>
 
 <style>
-	.schedule:has(details[open]) {
-		--format-width: clamp(11rem, 40vw, 16rem);
-		table-layout: auto;
-	}
+	@media (width >= 48rem) {
+		.schedule:has(details[open]) {
+			table-layout: auto;
+		}
 
-	.schedule:has(details[open]) td {
-		min-width: 3.75rem;
-		width: calc((100% - var(--format-width)) / 6);
-	}
+		.schedule:has(details[open]) td {
+			min-width: 4.25rem;
+			width: calc((100% - 16rem) / 6);
+		}
 
-	.schedule td:has(details[open]) {
-		width: var(--format-width);
-		min-width: var(--format-width);
+		.schedule td:has(details[open]) {
+			width: 16rem;
+		}
 	}
 </style>
 
 <script>
-	for (const meeting of document.querySelectorAll<HTMLDetailsElement>('.schedule details')) {
-		meeting.addEventListener("toggle", () => {
-			if (meeting.open) {
-				meeting.querySelector("summary")?.scrollIntoView({ block: "nearest", inline: "nearest" })
-			}
-		})
+	const mobile = window.matchMedia("(width < 48rem)")
+	const panel = document.getElementById("mobile-format")
+	for (const meeting of document.querySelectorAll<HTMLDetailsElement>(".schedule details")) {
+		const format = meeting.querySelector("div")
+		if (!format || !panel) continue
+
+		function placeFormat() {
+			const target = mobile.matches && meeting.open ? panel : meeting
+			if (format.parentElement !== target) target.append(format)
+		}
+
+		meeting.addEventListener("toggle", placeFormat)
+		mobile.addEventListener("change", placeFormat)
+		placeFormat()
 	}
 </script>
