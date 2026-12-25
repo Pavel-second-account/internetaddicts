@@ -3,36 +3,30 @@ import GroupArticle from "@/components/GroupArticle.astro"
 import Layout from "@/layout/Layout.astro"
 import { Icon } from "astro-icon/components"
 import { getCollection } from "astro:content"
+import { marked } from "marked"
 
-const groups = await getCollection("groups")
-
-const dayOrder = {
-	Понедельник: 1,
-	Вторник: 2,
-	Среда: 3,
-	Четверг: 4,
-	Пятница: 5,
-	Суббота: 6,
-	Воскресенье: 7,
-	По_запросу: 8,
-}
-
-const someDate = "2024-12-28"
-
+const days = [
+	["Понедельник", "Пн"],
+	["Вторник", "Вт"],
+	["Среда", "Ср"],
+	["Четверг", "Чт"],
+	["Пятница", "Пт"],
+	["Суббота", "Сб"],
+	["Воскресенье", "Вс"],
+]
+const dayOrder = days.map(([name]) => name)
+const groups = (await getCollection("groups")).sort((a, b) =>
+	dayOrder.indexOf(a.data.when) - dayOrder.indexOf(b.data.when) ||
+	(a.data.dateTime ?? "").localeCompare(b.data.dateTime ?? "", "ru", { numeric: true }),
+)
+const offline = groups.filter(group => group.data.type === "Живая")
+const online = groups.filter(group => group.data.type === "Онлайн")
 const zoomLink = "https://us06web.zoom.us/j/86283420410?pwd=WAEyY3dcElfcgFseI9Y7Y8qYNZyRG9.1"
-const zoomHint = "Общая ссылка для «Онлайн группы АИЗ»"
-
-function sortGroupsByDay(groups) {
-	return groups
-		.sort((a, b) => {
-			const t1 = someDate + a.data.dateTime
-			const t2 = someDate + b.data.dateTime
-			return new Date(t2).getMilliseconds() - new Date(t1).getMilliseconds()
-		})
-		.sort((a, b) => {
-			return dayOrder[a.data.when] - dayOrder[b.data.when]
-		})
-}
+const committeeTime = "10:00"
+const businessMeetings = [
+	{ title: "Рабочее собрание группы", schedule: "Раз в месяц", icon: "mdi:account-group" },
+	{ title: "Рабочее собрание комитета", schedule: `2-я суббота месяца в ${committeeTime} МСК`, icon: "mdi:calendar-clock" },
+]
 ---
 
 <Layout
@@ -45,42 +39,85 @@ function sortGroupsByDay(groups) {
 	</h3>
 
 	<div class="grid grid-cols-1 items-stretch md:grid-cols-2 lg:grid-cols-4 gap-5">
-		{
-			groups &&
-				sortGroupsByDay(groups.filter(f => f.data.type === "Живая")).map(group => (
-					<GroupArticle data={group.data} body={group.body} />
-				))
-		}
+		{offline.map(group => <GroupArticle data={group.data} body={group.body} />)}
 	</div>
 
-	<h3 class="text-3xl text-gray-700 font-semibold flex flex-wrap gap-2 items-center">
-		<Icon name="mdi:wifi" />
-		<span>Онлайн-группы</span>
-		<a
-			href={zoomLink}
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-describedby="online-meeting-link-hint"
-			class="group relative ml-2 inline-flex items-center gap-1 rounded-lg bg-blue-500 px-3 py-1 text-base font-normal text-white transition-colors duration-75 ease-linear hover:bg-blue-400"
-		>
-			<Icon name="mdi:video" />
-			<span>Общая ссылка на собрания</span>
-			<span
-				id="online-meeting-link-hint"
-				role="tooltip"
-				class="pointer-events-none absolute left-0 top-full z-10 mt-2 w-64 rounded-lg bg-gray-800 px-3 py-2 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+	<section aria-labelledby="online-title" class="flex flex-col gap-5">
+		<div class="flex flex-wrap items-center justify-between gap-4">
+			<h3 id="online-title" class="flex items-center gap-2 text-xl font-semibold text-gray-700 min-[350px]:text-2xl sm:text-3xl">
+				<Icon name="mdi:wifi" />
+				Онлайн-группа АИЗ
+			</h3>
+			<a
+				href={zoomLink}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 max-sm:w-full"
 			>
-				{zoomHint}
-			</span>
-		</a>
-	</h3>
+				<Icon name="mdi:video" />
+				Общая ссылка на собрания
+			</a>
+		</div>
 
-	<div class="grid grid-cols-1 items-stretch md:grid-cols-2 lg:grid-cols-4 gap-5">
-		{
-			groups &&
-				sortGroupsByDay(groups.filter(f => f.data.type === "Онлайн")).map(group => (
-					<GroupArticle data={group.data} body={group.body} />
-				))
-		}
-	</div>
+		<table class="w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-gray-200 text-center text-xs tabular-nums text-gray-800 min-[375px]:text-sm sm:text-base">
+			<caption class="pb-2 text-left text-sm text-gray-600">Время по Москве (МСК)</caption>
+			<thead>
+				<tr>
+					{days.map(([day, short]) => (
+						<th scope="col" aria-label={day} class="py-2 font-semibold uppercase text-white odd:bg-[#427311] even:bg-[#52821b]">
+							{short}
+						</th>
+					))}
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					{days.map(([day]) => (
+						<td class="align-top even:bg-gray-100">
+							{online.filter(group => group.data.when === day).map(({ data }) => (
+								<div class="flex min-h-10 items-center justify-center font-medium">
+									<time>{data.dateTime}</time>
+								</div>
+							))}
+							{day === "Суббота" && (
+								<div class="flex flex-col items-center">
+									<time class="leading-10 font-medium">{committeeTime}</time>
+									<span class="-mt-1 text-[11px] leading-4 text-gray-600 sm:text-xs">
+										<span class="hidden sm:inline">Комитет · </span>2-я сб
+									</span>
+								</div>
+							)}
+						</td>
+					))}
+				</tr>
+			</tbody>
+		</table>
+
+		<details class="group -my-2">
+			<summary class="flex w-fit cursor-pointer list-none items-center gap-1 py-2 font-medium text-blue-700 [&::-webkit-details-marker]:hidden">
+				Формат
+				<Icon name="mdi:chevron-right" class="group-open:rotate-90" />
+			</summary>
+			<dl class="mt-3 divide-y divide-gray-200 text-gray-700">
+				{online.map(({ data, body }) => (
+					<div class="grid gap-1 py-3 sm:grid-cols-[12rem_1fr]">
+						<dt class="font-semibold">{data.when}, {data.dateTime}</dt>
+						<dd set:html={marked((body ?? "").replace(/^Формат:\s*/i, ""))} />
+					</div>
+				))}
+			</dl>
+		</details>
+
+		<div class="grid gap-3 md:grid-cols-2">
+			{businessMeetings.map(meeting => (
+				<div class="flex items-center gap-2 rounded-xl bg-lime-50 px-3 py-3 sm:gap-3 sm:px-4 text-gray-800">
+					<Icon name={meeting.icon} class="shrink-0 text-2xl text-lime-800 max-[375px]:hidden" />
+					<div>
+						<h4 class="text-sm font-semibold min-[375px]:text-base">{meeting.title}</h4>
+						<p class="text-sm text-gray-700">{meeting.schedule}</p>
+					</div>
+				</div>
+			))}
+		</div>
+	</section>
 </Layout>
