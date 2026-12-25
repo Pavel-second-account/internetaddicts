@@ -32,10 +32,9 @@ for (const group of groups) {
 const online = groups.filter(group => group.data.type === "Онлайн")
 const zoomLink = "https://us06web.zoom.us/j/86283420410?pwd=WAEyY3dcElfcgFseI9Y7Y8qYNZyRG9.1"
 const onlineGroupName = "«Объединенная онлайн-группа АИЗ»"
-const committeeTime = "10:00"
 const businessMeetings = [
 	{ title: `Рабочее собрание группы ${onlineGroupName}`, schedule: "Раз в месяц", icon: "mdi:account-group" },
-	{ title: "Рабочее собрание комитета по обслуживанию сообщества АИЗ", schedule: `2-я суббота месяца в ${committeeTime} МСК`, icon: "mdi:calendar-clock" },
+	{ title: "Рабочее собрание комитета по обслуживанию сообщества АИЗ", schedule: "2-я суббота месяца в 10:00 МСК", icon: "mdi:calendar-clock" },
 ]
 ---
 
@@ -100,14 +99,6 @@ const businessMeetings = [
 										</span>
 									</button>
 								))}
-								{day === "Суббота" && (
-									<div class="flex flex-col items-center py-2">
-										<time class="font-medium">{committeeTime}</time>
-										<span class="text-[11px] text-gray-600 sm:text-xs leading-5">
-											<span class="hidden sm:inline">Комитет · </span>2-я сб
-										</span>
-									</div>
-								)}
 							</td>
 						))}
 					</tr>
