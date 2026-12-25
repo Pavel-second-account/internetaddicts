@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components"
 import { Image } from "astro:assets"
+import GroupCard from "./GroupCard.astro"
 import JoinGroup from "./JoinGroup.astro"
 import { marked } from "marked"
 
@@ -10,57 +11,51 @@ const point = data.mapPoint?.trim()
 const mapParams = new URLSearchParams({ ll: point, pt: `${point},pm2blm`, z: "17" })
 ---
 
-<div class="rounded-2xl shadow-[inset_0_0_2px_1px_#ffffff4d] ring-1 ring-black/5">
-	<div class="h-full rounded-2xl p-2 shadow-md shadow-black/5">
-		<div
-			class="h-full rounded-xl shadow-lg ring-1 ring-black/5 flex flex-col gap-3 lg:shadow-2xl bg-white p-5"
-		>
-			<div class="flex items-center gap-3 flex-wrap">
-				{
-					data.logo ? (
-						<Image
-							src={data.logo}
-							class="w-10 h-10 rounded-full object-cover"
-							alt={data.title}
-						/>
-					) : (
-						<div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-teal-500 flex items-center justify-center">
-							<span class="font-black tracking-tight text-sm text-white">АИЗ</span>
-						</div>
-					)
-				}
-				<h4 class="font-bold">{data.title}</h4>
-			</div>
-			<ul class="space-y-1" aria-label="Время по МСК" title="Время по МСК">
-				{meetings.map(({ data: meeting }) => (
-					<li class="flex items-center gap-2">
-						<Icon name="mdi:alarm" aria-hidden="true" />
-						{meeting.when}
-						{meeting.dateTime && <time class="font-bold">{meeting.dateTime}</time>}
-					</li>
-				))}
-			</ul>
-			{body && <div set:html={marked(body)} />}
-			{point && (
-				<details class="group mt-auto" data-venue-map>
-					<summary class="ml-auto flex w-fit cursor-pointer list-none items-center gap-1 py-1 text-blue-700 hover:underline [&::-webkit-details-marker]:hidden">
-						<Icon name="mdi:map-outline" />
-						<span class="group-open:hidden">На карте</span>
-						<span class="hidden group-open:inline">Скрыть карту</span>
-					</summary>
-					<iframe
-						title={`Место собрания — ${data.title.trim()}`}
-						data-src={`https://yandex.ru/map-widget/v1/?${mapParams}`}
-						class="mt-2 h-64 w-full rounded-lg border-0"
-						referrerpolicy="no-referrer"
-						allowfullscreen
-					></iframe>
-				</details>
-			)}
-			<JoinGroup href={data.link} />
-		</div>
+<GroupCard>
+	<div class="flex items-center gap-3 flex-wrap">
+		{
+			data.logo ? (
+				<Image
+					src={data.logo}
+					class="w-10 h-10 rounded-full object-cover"
+					alt={data.title}
+				/>
+			) : (
+				<div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-teal-500 flex items-center justify-center">
+					<span class="font-black tracking-tight text-sm text-white">АИЗ</span>
+				</div>
+			)
+		}
+		<h4 class="font-bold">{data.title}</h4>
 	</div>
-</div>
+	<ul class="space-y-1" aria-label="Время по МСК" title="Время по МСК">
+		{meetings.map(({ data: meeting }) => (
+			<li class="flex items-center gap-2">
+				<Icon name="mdi:alarm" aria-hidden="true" />
+				{meeting.when}
+				{meeting.dateTime && <time class="font-bold">{meeting.dateTime}</time>}
+			</li>
+		))}
+	</ul>
+	{body && <div set:html={marked(body)} />}
+	{point && (
+		<details class="group mt-auto" data-venue-map>
+			<summary class="ml-auto flex w-fit cursor-pointer list-none items-center gap-1 py-1 text-blue-700 hover:underline [&::-webkit-details-marker]:hidden">
+				<Icon name="mdi:map-outline" />
+				<span class="group-open:hidden">На карте</span>
+				<span class="hidden group-open:inline">Скрыть карту</span>
+			</summary>
+			<iframe
+				title={`Место собрания — ${data.title.trim()}`}
+				data-src={`https://yandex.ru/map-widget/v1/?${mapParams}`}
+				class="mt-2 h-64 w-full rounded-lg border-0"
+				referrerpolicy="no-referrer"
+				allowfullscreen
+			></iframe>
+		</details>
+	)}
+	<JoinGroup href={data.link} />
+</GroupCard>
 
 <script>
 	for (const map of document.querySelectorAll<HTMLDetailsElement>("[data-venue-map]")) {

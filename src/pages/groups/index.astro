@@ -1,5 +1,6 @@
 ---
 import GroupArticle from "@/components/GroupArticle.astro"
+import GroupCard from "@/components/GroupCard.astro"
 import JoinGroup from "@/components/JoinGroup.astro"
 import { TELEGRAM_MEETINGS } from "@/data/consts"
 import Layout from "@/layout/Layout.astro"
@@ -53,7 +54,7 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 			Онлайн-группы
 		</h3>
 
-		<article aria-labelledby="online-group-name" class="flex flex-col gap-5 rounded-2xl bg-white p-3 shadow-lg shadow-blue-950/10 ring-1 ring-blue-200 max-sm:-mx-4 sm:p-6">
+		<GroupCard as="article" aria-labelledby="online-group-name">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<h4 id="online-group-name" class="text-lg font-semibold text-blue-950 sm:text-xl">{onlineGroupName}</h4>
 				<a
@@ -67,12 +68,12 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 				</a>
 			</div>
 
-			<div class="overflow-x-auto max-sm:-mx-3">
+			<div class="overflow-x-auto max-sm:-mx-5">
 				<table aria-label="Расписание онлайн-группы" class="schedule w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-blue-100 text-center text-xs tabular-nums text-gray-800 min-[375px]:text-sm sm:text-base">
 					<thead>
 						<tr>
 							{days.map(([day, short]) => (
-								<th scope="col" aria-label={day} class="py-2 font-semibold uppercase text-white odd:bg-blue-700 even:bg-sky-700">
+								<th scope="col" aria-label={day} class="border-b border-sky-100 py-2 font-semibold uppercase text-slate-700 odd:bg-white even:bg-sky-100">
 									{short}
 								</th>
 							))}
@@ -85,13 +86,13 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 									{online.filter(group => group.data.when === day).map(({ data, body, slug }) => (
 										<details name="meeting-format" class="group open:bg-blue-100">
 											<summary
-												class="flex w-full cursor-pointer list-none flex-col items-center py-2 hover:bg-blue-50 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden"
+												class="flex w-full cursor-pointer list-none flex-col items-center py-2 max-[360px]:overflow-hidden hover:bg-blue-50 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden"
 												aria-label={`Формат, ${day}, ${data.dateTime}`}
 												aria-controls={`format-${slug}`}
 											>
 												<time class="font-medium">{data.dateTime}</time>
-												<span class="flex items-center text-[10px] leading-5 text-blue-700 max-[375px]:tracking-tight min-[375px]:text-[11px] min-[420px]:text-xs sm:text-sm">
-													Формат<Icon name="mdi:chevron-right" class="max-[375px]:-ml-0.5 group-open:rotate-90" />
+												<span class="flex items-center text-[10px] leading-5 text-blue-700 max-[400px]:tracking-tight max-[360px]:scale-x-80 min-[420px]:text-[11px] min-[480px]:text-xs sm:text-sm">
+													Формат<Icon name="mdi:chevron-right" class="max-[400px]:-ml-0.5 group-open:rotate-90" />
 												</span>
 											</summary>
 											<div id={`format-${slug}`} class="space-y-1 px-3 pb-3 text-sm text-pretty wrap-anywhere">
@@ -110,26 +111,28 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 
 			<JoinGroup href={TELEGRAM_MEETINGS} />
 
-			<div class="flex items-center gap-3 rounded-xl bg-sky-50 p-3 sm:px-4">
+			<div class="flex items-center gap-3">
 				<Icon name="mdi:account-group" class="shrink-0 text-2xl text-blue-700 max-[375px]:hidden" />
 				<div>
 					<h5 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">Рабочее собрание группы {onlineGroupName}</h5>
 					<p class="text-sm text-gray-700">Последняя среда месяца в 13:00 МСК</p>
 				</div>
 			</div>
-		</article>
+		</GroupCard>
 
-		<div class="flex items-center gap-3 rounded-xl bg-sky-50 p-4 max-sm:-mx-4 sm:px-6">
-			<Icon name="mdi:calendar-clock" class="shrink-0 text-2xl text-blue-700 max-[375px]:hidden" />
-			<div>
-				<h4 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">Рабочее собрание комитета по обслуживанию сообщества АИЗ</h4>
-				<p class="text-sm text-gray-700">2-я суббота месяца в 10:00 МСК</p>
-				<p class="text-sm text-gray-700">
-					<a href={zoomLink} target="_blank" rel="noopener noreferrer" class="text-blue-700 underline underline-offset-2">Ссылка</a>
-					та же что у собраний онлайн-группы
-				</p>
+		<GroupCard>
+			<div class="flex items-center gap-3">
+				<Icon name="mdi:calendar-clock" class="shrink-0 text-2xl text-blue-700 max-[375px]:hidden" />
+				<div>
+					<h4 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">Рабочее собрание комитета по обслуживанию сообщества АИЗ</h4>
+					<p class="text-sm text-gray-700">2-я суббота месяца в 10:00 МСК</p>
+					<p class="text-sm text-gray-700">
+						<a href={zoomLink} target="_blank" rel="noopener noreferrer" class="text-blue-700 underline underline-offset-2">Ссылка</a>
+						та же что у собраний онлайн-группы
+					</p>
+				</div>
 			</div>
-		</div>
+		</GroupCard>
 	</section>
 </Layout>
 
