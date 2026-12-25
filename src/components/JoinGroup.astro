@@ -1,0 +1,16 @@
+---
+import { Icon } from "astro-icon/components"
+
+interface Props {
+	href: string
+}
+---
+
+<a
+	href={Astro.props.href}
+	aria-label="Присоединиться к чату в Telegram"
+	class="bg-blue-500 text-white justify-center px-2 py-1.5 rounded-lg flex items-center gap-1 transition-colors duration-75 ease-linear hover:bg-blue-400"
+>
+	<Icon name="mdi:telegram" />
+	<span>Присоединиться</span>
+</a>

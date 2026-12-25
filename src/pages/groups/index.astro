@@ -1,5 +1,7 @@
 ---
 import GroupArticle from "@/components/GroupArticle.astro"
+import JoinGroup from "@/components/JoinGroup.astro"
+import { TELEGRAM_MEETINGS } from "@/data/consts"
 import Layout from "@/layout/Layout.astro"
 import { Icon } from "astro-icon/components"
 import { getCollection } from "astro:content"
@@ -119,6 +121,8 @@ const businessMeetings = [
 				</div>
 			))}
 		</div>
+
+		<JoinGroup href={TELEGRAM_MEETINGS} />
 
 		<div class="grid gap-3 md:grid-cols-2">
 			{businessMeetings.map(meeting => (
