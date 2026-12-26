@@ -101,12 +101,18 @@ EOF
 	else
 		if [[ "$have_ssl" -eq 1 ]]; then
 			cat >"$CONF" <<EOF
-# Normalize only page reads. Keep form submissions, callbacks and files on their original URL.
-map "\$request_method:\$host:\$request_uri" \$aiz_redirect_path {
+# Match the original encoded path, preserving the query string in a single redirect.
+map "\$scheme:\$host:\$request_uri" \$aiz_redirect_path {
+    ~^[^:]+:[^:]+:(/[^?]*?[^?/])/+(?:[?]|$) \$1\$is_args\$args;
+    ~^https:${DOMAIN//./[.]}: "";
+    default \$request_uri;
+}
+
+# Preserve the method and request body for form submissions and API calls.
+map \$request_method \$aiz_read_redirect {
+    GET  \$aiz_redirect_path;
+    HEAD \$aiz_redirect_path;
     default "";
-    ~^(?:GET|HEAD):[^:]+:/(?:api|admin|keystatic|audio|_astro|_image)(?:/|[?]|$) "";
-    ~^(?:GET|HEAD):[^:]+:(/[^./?][^.?]*?)/+(?:[?]|$) \$1\$is_args\$args;
-    ~^(?:GET|HEAD):www[.]${DOMAIN//./[.]}:/[^.?]*(?:[?]|$) \$request_uri;
 }
 
 server {
@@ -119,10 +125,10 @@ server {
     }
 
     location / {
-        if (\$aiz_redirect_path) {
-            return 301 https://${DOMAIN}\$aiz_redirect_path;
+        if (\$aiz_read_redirect) {
+            return 301 https://${DOMAIN}\$aiz_read_redirect;
         }
-        return 301 https://\$host\$request_uri;
+        return 308 https://${DOMAIN}\$aiz_redirect_path;
     }
 }
 EOF
@@ -161,8 +167,11 @@ server {
     server_name ${SERVER_NAMES};
 $(echo "$ssl_lines")
 
+    if (\$aiz_read_redirect) {
+        return 301 https://${DOMAIN}\$aiz_read_redirect;
+    }
     if (\$aiz_redirect_path) {
-        return 301 https://${DOMAIN}\$aiz_redirect_path;
+        return 308 https://${DOMAIN}\$aiz_redirect_path;
     }
 
     location /audio/ {
