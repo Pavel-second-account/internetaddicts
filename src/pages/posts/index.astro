@@ -5,8 +5,13 @@ import PostLiteratureAaBook from "@/components/PostLiteratureAaBook.astro"
 import Tags from "@/components/Tags.astro"
 import Layout from "@/layout/Layout.astro"
 import { Icon } from "astro-icon/components"
-import { getCollection } from "astro:content"
-const posts = await getCollection("posts")
+import { getAllPosts } from "@/lib/getPosts"
+
+const posts = await getAllPosts("posts")
+const sections = [
+	{ title: "Новичку", posts: posts.filter(post => post.data.tags?.includes("Новичку")) },
+	{ title: "Остальные", posts: posts.filter(post => !post.data.tags?.includes("Новичку")) },
+]
 ---
 
 <Layout
@@ -33,37 +38,15 @@ const posts = await getCollection("posts")
 	<Authors />
 	<Tags />
 
-	<h2 class="text-3xl text-gray-700 font-semibold flex gap-2 items-center">
-		<Icon name="mdi:file-search-outline" />
-		<span>Важные</span>
-	</h2>
-
-	{
-		posts && (
-			<div class="md:grid-cols-3 gap-3 grid grid-cols-1">
-				{posts &&
-					posts
-						.filter((post) => post.data.favorite === true)
-						.slice(0, 3)
-						.map((post) => <Article favorite slug={post.slug} data={post.data} />)}
+	{sections.map(section => section.posts.length > 0 && (
+		<>
+			<h2 class="text-3xl text-gray-700 font-semibold flex gap-2 items-center">
+				<Icon name="mdi:file-search-outline" />
+				<span>{section.title}</span>
+			</h2>
+			<div class="grid md:grid-cols-3 grid-cols-1 gap-3">
+				{section.posts.map(post => <Article slug={post.slug} data={post.data} />)}
 			</div>
-		)
-	}
-
-	<h2 class="text-3xl text-gray-700 font-semibold flex gap-2 items-center">
-		<Icon name="mdi:file-search-outline" />
-		<span>Остальные</span>
-	</h2>
-
-	<div class="grid md:grid-cols-3 grid-cols-1 gap-3">
-		{
-			posts &&
-				posts
-					.filter((post) => post.data.favorite !== true)
-					.sort(
-						(a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
-					)
-					.map((post) => <Article slug={post.slug} data={post.data} />)
-		}
-	</div>
+		</>
+	))}
 </Layout>
