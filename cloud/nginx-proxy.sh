@@ -101,6 +101,14 @@ EOF
 	else
 		if [[ "$have_ssl" -eq 1 ]]; then
 			cat >"$CONF" <<EOF
+# Normalize only page reads. Keep form submissions, callbacks and files on their original URL.
+map "\$request_method:\$host:\$request_uri" \$aiz_redirect_path {
+    default "";
+    ~^(?:GET|HEAD):[^:]+:/(?:api|admin|keystatic|audio|_astro|_image)(?:/|[?]|$) "";
+    ~^(?:GET|HEAD):[^:]+:(/[^./?][^.?]*?)/+(?:[?]|$) \$1\$is_args\$args;
+    ~^(?:GET|HEAD):www[.]${DOMAIN//./[.]}:/[^.?]*(?:[?]|$) \$request_uri;
+}
+
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
@@ -111,6 +119,9 @@ server {
     }
 
     location / {
+        if (\$aiz_redirect_path) {
+            return 301 https://${DOMAIN}\$aiz_redirect_path;
+        }
         return 301 https://\$host\$request_uri;
     }
 }
@@ -149,6 +160,10 @@ server {
     listen [::]:443 ssl http2;
     server_name ${SERVER_NAMES};
 $(echo "$ssl_lines")
+
+    if (\$aiz_redirect_path) {
+        return 301 https://${DOMAIN}\$aiz_redirect_path;
+    }
 
     location /audio/ {
         root /var/www;

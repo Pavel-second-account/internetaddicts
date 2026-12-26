@@ -10,14 +10,16 @@ const stories = await getCollection("story")
 	title="Личные истории членов"
 	desc="Личные истории членов АИЗ, которые прошли путь и пришли к душевному спокойствию."
 >
+	<h1 class="text-3xl font-bold text-zinc-900">Личные истории членов АИЗ</h1>
+
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 		{
 			stories &&
 				stories.map(item => (
-					<a href={`/stories/${item.slug}/`}>
+					<a href={`/stories/${item.slug}`}>
 						<article class="flex flex-col gap-2 shadow-2xs border-[0.5px] border-zinc-400/50 p-6 rounded-2xl">
 							<div class="flex justify-between gpa-3 items-center">
-								<h3 class="font-bold text-2xl">{item.data.title}</h3>
+								<h2 class="font-bold text-2xl">{item.data.title}</h2>
 								<span class="text-xl">👤💬</span>
 							</div>
 							{item.data.old ? (

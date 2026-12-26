@@ -39,24 +39,26 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 	title={`Онлайн и Оффлайн группы`}
 	desc={`Время встреч для анонимных интернет-зависимых. Собрания/Встречи и мероприятие каждый день.`}
 >
-	<h3 class="text-3xl text-gray-700 font-semibold flex gap-2 items-center">
+	<h1 class="text-3xl font-bold text-zinc-900">Собрания Анонимных интернет-зависимых</h1>
+
+	<h2 class="text-3xl text-gray-700 font-semibold flex gap-2 items-center">
 		<Icon name="mdi:account-group" />
 		<span>Оффлайн-группы</span>
-	</h3>
+	</h2>
 
 	<div class="grid grid-cols-1 items-stretch has-open:items-start md:grid-cols-2 gap-5">
 		{Array.from(offline.values(), meetings => <GroupArticle meetings={meetings} />)}
 	</div>
 
 	<section aria-labelledby="online-title" class="flex flex-col gap-5">
-		<h3 id="online-title" class="flex items-center gap-2 text-2xl min-[350px]:text-3xl font-semibold text-gray-700">
+		<h2 id="online-title" class="flex items-center gap-2 text-2xl min-[350px]:text-3xl font-semibold text-gray-700">
 			<Icon name="mdi:wifi" />
 			Онлайн-группы
-		</h3>
+		</h2>
 
 		<GroupCard as="article" aria-labelledby="online-group-name">
 			<div class="flex flex-wrap items-center justify-between gap-3">
-				<h4 id="online-group-name" class="text-lg font-semibold text-blue-950 sm:text-xl">{onlineGroupName}</h4>
+				<h3 id="online-group-name" class="text-lg font-semibold text-blue-950 sm:text-xl">{onlineGroupName}</h3>
 				<a
 					href={zoomLink}
 					target="_blank"
@@ -114,7 +116,7 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 			<div class="flex items-center gap-3">
 				<Icon name="mdi:account-group" class="shrink-0 text-2xl text-blue-700 max-[375px]:hidden" />
 				<div>
-					<h5 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">Рабочее собрание группы {onlineGroupName}</h5>
+					<h4 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">Рабочее собрание группы {onlineGroupName}</h4>
 					<p class="text-sm text-gray-700">Последняя среда месяца в 13:00 МСК</p>
 				</div>
 			</div>
@@ -124,7 +126,7 @@ const onlineGroupName = "«Объединенная онлайн-группа А
 			<div class="flex items-center gap-3">
 				<Icon name="mdi:calendar-clock" class="shrink-0 text-2xl text-blue-700 max-[375px]:hidden" />
 				<div>
-					<h4 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">Рабочее собрание комитета по обслуживанию сообщества АИЗ</h4>
+					<h3 class="text-sm font-semibold text-blue-950 min-[375px]:text-base">Рабочее собрание комитета по обслуживанию сообщества АИЗ</h3>
 					<p class="text-sm text-gray-700">2-я суббота месяца в 10:00 МСК</p>
 					<p class="text-sm text-gray-700">
 						<a href={zoomLink} target="_blank" rel="noopener noreferrer" class="text-blue-700 underline underline-offset-2">Ссылка</a>

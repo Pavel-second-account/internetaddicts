@@ -23,9 +23,8 @@ export interface Props {
 	noIndex?: boolean
 }
 
-const LD_name = "internetaddicts.ru"
-
-const poster = BANNER
+const canonical = new URL(Astro.site ?? Astro.url.origin)
+canonical.pathname = Astro.url.pathname.replace(/\/+$/, "") || "/"
 
 const { title, desc, typeSite, pubDate, elemsTrue, containerOff, noIndex, ...props } = Astro.props
 
@@ -45,7 +44,7 @@ const typeSiteFinal = typeSite ?? "website"
 			content="OQ8ApO7KTuzwEXojx7xR84IGfEJ7GjwsEilJY5ifxnusqOWWg7hEDFFgB4nXEnqy"
 		/>
 		<meta name="robots" content={noIndex ? "noindex, nofollow" : "index, follow"} />
-		<link rel="canonical" href={Astro.url} />
+		<link rel="canonical" href={canonical.href} />
 
 		<Links />
 		<Verification />
@@ -53,7 +52,7 @@ const typeSiteFinal = typeSite ?? "website"
 		<meta name="title" content={"АИЗ | " + title} />
 		<meta name="description" content={desc} />
 		<meta property="og:type" content={typeSiteFinal} />
-		<meta property="og:url" content={Astro.url} />
+		<meta property="og:url" content={canonical.href} />
 		<meta property="og:site_name" content="АИЗ - Анонимные Интернет-Зависимые" />
 		<meta property="og:title" content={"АИЗ | " + title} />
 		<meta property="og:description" content={desc} />

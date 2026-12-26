@@ -11,7 +11,7 @@ import node from "@astrojs/node";
 import react from "@astrojs/react";
 
 export default defineConfig({
-    site: "https://www.internetaddicts.ru/",
+    site: "https://internetaddicts.ru/",
 	// Nginx terminates HTTPS, so Astro's built-in Origin comparison sees the
 	// internal URL and rejects legitimate form POSTs. Protected forms use a
 	// signed SameSite=Strict session cookie and Sec-Fetch-Site validation.
@@ -21,7 +21,20 @@ export default defineConfig({
     prefetch: {
         defaultStrategy: "viewport",
     },
-    integrations: [solid(), mdx(), sitemap(), icon(), keystatic({ configPath: "./config/keystatic.config.ts" }), react()],
+    integrations: [
+        solid(),
+        mdx(),
+        sitemap({
+            serialize(item) {
+                const url = new URL(item.url);
+                url.pathname = url.pathname.replace(/\/+$/, "") || "/";
+                return { ...item, url: url.href };
+            },
+        }),
+        icon(),
+        keystatic({ configPath: "./config/keystatic.config.ts" }),
+        react(),
+    ],
     vite: {
         plugins: [tailwindcss()],
     },

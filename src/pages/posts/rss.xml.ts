@@ -10,11 +10,12 @@ export async function GET(context) {
 		title: "АИЗ",
 		description: "АИЗ: RSS лента последние 6 постов!",
 		site: context.site,
+		trailingSlash: false,
 		items: blog.map(post => ({
 			title: post.data.title,
 			pubDate: post.data.pubDate,
 			description: post.data.description,
-			link: `/posts/${post.slug}/`,
+			link: `/posts/${post.slug}`,
 		})),
 		stylesheet: "/rss/styles.xsl",
 	})
