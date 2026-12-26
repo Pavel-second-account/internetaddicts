@@ -1,5 +1,6 @@
 ---
 import BookmarkButton from "@/components/BookmarkButton"
+import NewcomerInvitation from "@/components/NewcomerInvitation.astro"
 import { getAuthorMeta } from "@/data/authors"
 import { Icon } from "astro-icon/components"
 import Layout from "./Layout.astro"
@@ -51,6 +52,7 @@ const authorMeta = getAuthorMeta(post?.author)
 		<section class="prose-aiz -mt-12">
 			<slot />
 		</section>
+		{post.tags?.includes("Новичку") && <NewcomerInvitation />}
 		<hr
 			class="h-px w-ful border-0 bg-gradient-to-r from-transparent via-zinc-200 to-transparent"
 		/>
