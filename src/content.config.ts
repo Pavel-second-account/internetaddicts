@@ -1,6 +1,7 @@
 import { defineCollection, z } from "astro:content"
 
 const postTagValues = [
+	"Новичку",
 	"Информация",
 	"Для групп",
 	"Инструменты",

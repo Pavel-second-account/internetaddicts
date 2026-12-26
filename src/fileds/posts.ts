@@ -27,6 +27,7 @@ export const posts = collection({
 			label: "Теги к посту",
 			description: "Выберите теги",
 			options: [
+				{ label: "Новичку", value: "Новичку" },
 				{ label: "Информация", value: "Информация" },
 				{ label: "Для групп", value: "Для групп" },
 				{ label: "Инструменты", value: "Инструменты" },

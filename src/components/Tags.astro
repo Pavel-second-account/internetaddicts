@@ -18,6 +18,7 @@ const countPostsByTag = (posts, tagField = "tags") => {
 	return tagCounts
 }
 const tags = await getTaxonomy("posts", "tags")
+tags.sort((a, b) => Number(b === "Новичку") - Number(a === "Новичку"))
 const tagCounts = countPostsByTag(posts)
 ---
 
