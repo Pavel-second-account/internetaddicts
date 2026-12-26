@@ -1,0 +1,36 @@
+---
+import Layout from "@/layout/Layout.astro"
+import { SPEAKERS } from "@/data/speakers"
+import { SPEAKER_PAGES, SPEAKER_TRANSCRIPTS } from "@/data/speaker-transcripts"
+import { transcriptMarkdown } from "@/lib/transcript-markdown"
+
+export function getStaticPaths() {
+	return SPEAKER_PAGES.map(({ code, slug, description }) => {
+		const speaker = SPEAKERS.find(s => s.code === code)
+		const text = SPEAKER_TRANSCRIPTS.get(code)
+		if (!speaker || !text) throw new Error(`Missing speaker or transcript: ${code}`)
+		return { params: { slug }, props: { speaker, text, description } }
+	})
+}
+
+const { speaker, text, description } = Astro.props
+const heading = text.match(/^# (.+)\r?\n/)
+const title = heading?.[1] ?? [speaker.speaker, speaker.title].filter(s => s !== "—").join(" — ")
+const html = transcriptMarkdown.parse(text.slice(heading?.[0].length ?? 0))
+---
+
+<Layout title={title} desc={description} typeSite="article">
+	<main class="mx-auto max-w-4xl">
+		<a class="text-blue-700 hover:underline" href={`/speakers#${Astro.params.slug}`}>← Все спикерские</a>
+		<article>
+			<h1 class="my-6 text-3xl font-bold text-zinc-900 text-balance">{title}</h1>
+			<p class="mb-5 text-zinc-600">Выступление отражает личный опыт и мнение участника, а не сообщества АИЗ в целом.</p>
+			{speaker.ext && (
+				<audio class="mb-8 w-full" controls preload="none" aria-label="Аудиозапись выступления"
+					src={`/audio/speakers/${speaker.code}.${speaker.ext}`}></audio>
+			)}
+			<div class="prose-aiz max-w-none prose-zinc" set:html={html} />
+		</article>
+		<a class="mt-8 inline-block text-blue-700 hover:underline" href="/groups">Расписание собраний АИЗ</a>
+	</main>
+</Layout>

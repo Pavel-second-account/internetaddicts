@@ -1,5 +1,6 @@
 import type { APIRoute, GetStaticPaths } from "astro"
-import { Marked, type Token } from "marked"
+import type { Token } from "marked"
+import { transcriptMarkdown as markdown } from "@/lib/transcript-markdown"
 import { SPEAKER_TRANSCRIPTS } from "@/data/speaker-transcripts"
 import { SPEAKERS } from "@/data/speakers"
 
@@ -8,15 +9,6 @@ export const getStaticPaths: GetStaticPaths = () =>
 		params: { code },
 		props: { text: SPEAKER_TRANSCRIPTS.get(code) },
 	}))
-
-const markdown = new Marked()
-markdown.use({
-	renderer: {
-		html({ text }) {
-			return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-		},
-	},
-})
 
 export const GET: APIRoute = ({ props }) => {
 	const pages: string[] = []

@@ -1,9 +1,12 @@
 ---
 import Layout from "@/layout/Layout.astro"
 import { SPEAKERS, SPEAKER_TAGS, CLOUD_BASE } from "@/data/speakers"
-import { SPEAKER_TRANSCRIPTS } from "@/data/speaker-transcripts"
+import { SPEAKER_PAGES, SPEAKER_TRANSCRIPTS } from "@/data/speaker-transcripts"
 
-const reversed = [...SPEAKERS].reverse()
+const reversed = [...SPEAKERS].reverse().map(s => {
+	const slug = SPEAKER_PAGES.find(page => page.code === s.code)?.slug
+	return { ...s, slug, Reader: slug ? "a" as const : "button" as const }
+})
 ---
 
 <Layout
@@ -38,6 +41,7 @@ const reversed = [...SPEAKERS].reverse()
 
 		{reversed.map((s) => (
 			<div
+				id={s.slug}
 				class="speaker-row hidden"
 				data-tags={s.tags.join("|")}
 			>
@@ -64,15 +68,15 @@ const reversed = [...SPEAKERS].reverse()
 							</a>
 							</>}
 							{SPEAKER_TRANSCRIPTS.has(s.code) && (
-								<button
-									type="button"
+								<s.Reader
+									{...(s.slug ? { href: `/speakers/${s.slug}` } : { type: "button" })}
 									class="transcript-btn whitespace-nowrap text-lg text-[#0098EA] underline underline-offset-2 cursor-pointer"
 									data-src={`/speakers/transcripts/${s.code}.json`}
 									aria-controls={`transcript-${s.code}`}
 									aria-expanded="false"
 								>
 									Читать
-								</button>
+								</s.Reader>
 							)}
 						</div>
 					)}
@@ -97,6 +101,7 @@ const reversed = [...SPEAKERS].reverse()
 		<p id="no-results" class="hidden px-4 py-8 text-center text-zinc-400">Нет записей по этому тегу.</p>
 	</div>
 
+	<noscript><style is:inline>.speaker-row.hidden { display: block; }</style></noscript>
 	<div id="pagination" class="flex gap-2 flex-wrap"></div>
 </Layout>
 
@@ -107,8 +112,19 @@ const reversed = [...SPEAKERS].reverse()
 	const paginationEl = document.getElementById("pagination")!
 	const noResults = document.getElementById("no-results")!
 
+	const readers = new Map<string, { row: HTMLElement, setOpen: (open: boolean) => void }>()
+	let activePath = ""
+
+	function setReaderUrl(path: string) {
+		if (activePath === path) return
+		// One history entry for the inline reader, even when switching between talks.
+		if (!path) history.back()
+		else if (activePath) history.replaceState(null, "", path)
+		else history.pushState(null, "", path)
+		activePath = path
+	}
+
 	let activeTag = ""
-	let currentPage = 0
 
 	function getFiltered(): HTMLElement[] {
 		if (!activeTag) return allRows
@@ -126,7 +142,10 @@ const reversed = [...SPEAKERS].reverse()
 	}
 
 	function renderPage(page: number) {
-		currentPage = page
+		if (activePath) {
+			readers.get(activePath)?.setOpen(false)
+			setReaderUrl("")
+		}
 		const filtered = getFiltered()
 		const totalPages = Math.ceil(filtered.length / PAGE_SIZE)
 		const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
@@ -194,7 +213,7 @@ const reversed = [...SPEAKERS].reverse()
 		})
 	})
 
-	document.querySelectorAll<HTMLButtonElement>(".transcript-btn").forEach(button => {
+	document.querySelectorAll<HTMLAnchorElement | HTMLButtonElement>(".transcript-btn").forEach(button => {
 		const panel = document.getElementById(button.getAttribute("aria-controls")!)!
 		const status = panel.querySelector<HTMLElement>(".transcript-status")!
 		const article = panel.querySelector<HTMLElement>(".transcript-text")!
@@ -219,9 +238,9 @@ const reversed = [...SPEAKERS].reverse()
 		previous.addEventListener("click", () => showSection(section - 1, true))
 		next.addEventListener("click", () => showSection(section + 1, true))
 
-		button.addEventListener("click", async () => {
-			panel.hidden = !panel.hidden
-			button.setAttribute("aria-expanded", String(!panel.hidden))
+		async function setOpen(open: boolean) {
+			panel.hidden = !open
+			button.setAttribute("aria-expanded", String(open))
 			if (panel.hidden || pages.length || loading) return
 
 			loading = true
@@ -238,9 +257,34 @@ const reversed = [...SPEAKERS].reverse()
 			} finally {
 				loading = false
 			}
+		}
+
+		const link = button instanceof HTMLAnchorElement ? button : null
+		if (link) readers.set(link.pathname, { row: link.closest<HTMLElement>(".speaker-row")!, setOpen })
+
+		button.addEventListener("click", (event: MouseEvent) => {
+			if (link) {
+				if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+				event.preventDefault()
+				if (panel.hidden) setReaderUrl(link.pathname)
+				else if (activePath === link.pathname) setReaderUrl("")
+			}
+			setOpen(panel.hidden)
 		})
 	})
 
-	// Init: show first page
-	renderPage(0)
+	window.addEventListener("popstate", () => {
+		readers.get(activePath)?.setOpen(false)
+		activePath = ""
+		const reader = readers.get(location.pathname)
+		if (!reader) return
+		if (!getFiltered().includes(reader.row)) document.querySelector<HTMLButtonElement>('.tag-btn[data-tag=""]')?.click()
+		renderPage(Math.floor(getFiltered().indexOf(reader.row) / PAGE_SIZE))
+		activePath = location.pathname
+		reader.setOpen(true)
+	})
+
+	const target = allRows.find(row => row.id && row.id === location.hash.slice(1))
+	renderPage(target ? Math.floor(allRows.indexOf(target) / PAGE_SIZE) : 0)
+	target?.scrollIntoView({ block: "center" })
 </script>
