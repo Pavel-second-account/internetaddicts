@@ -35,10 +35,24 @@ const sameDayOrder = [
 
 type Post = { slug: string; data: { pubDate: Date | string } }
 
-export function comparePosts(a: Post, b: Post) {
-	const rankA = ranks.get(a.slug) ?? rankedSlugs.length
-	const rankB = ranks.get(b.slug) ?? rankedSlugs.length
-	return rankA - rankB
-		|| +new Date(b.data.pubDate) - +new Date(a.data.pubDate)
-		|| sameDayOrder.indexOf(a.slug) - sameDayOrder.indexOf(b.slug)
+export function sortPostsForLiterature(posts: Post[], now = new Date()) {
+	// Даты публикации указаны без времени. Граница включительна по московскому календарю.
+	const today = new Date(now.toLocaleDateString("sv-SE", { timeZone: "Europe/Moscow" }))
+	const year = today.getUTCFullYear()
+	const month = today.getUTCMonth() - 6
+	const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+	const cutoff = Date.UTC(year, month, Math.min(today.getUTCDate(), lastDay))
+
+	function rank(slug: string, date: number) {
+		if (date >= cutoff && date <= +today) return -1
+		return ranks.get(slug) ?? rankedSlugs.length
+	}
+
+	posts.sort((a, b) => {
+		const dateA = +new Date(a.data.pubDate)
+		const dateB = +new Date(b.data.pubDate)
+		return rank(a.slug, dateA) - rank(b.slug, dateB)
+			|| dateB - dateA
+			|| sameDayOrder.indexOf(a.slug) - sameDayOrder.indexOf(b.slug)
+	})
 }
