@@ -5,9 +5,11 @@ import PostLiteratureAaBook from "@/components/PostLiteratureAaBook.astro"
 import Tags from "@/components/Tags.astro"
 import Layout from "@/layout/Layout.astro"
 import { Icon } from "astro-icon/components"
+import { comparePosts } from "@/data/postRanking"
 import { getAllPosts } from "@/lib/getPosts"
 
 const posts = await getAllPosts("posts")
+posts.sort(comparePosts)
 const sections = [
 	{ title: "Новичку", posts: posts.filter(post => post.data.tags?.includes("Новичку")) },
 	{ title: "Остальные", posts: posts.filter(post => !post.data.tags?.includes("Новичку")) },
